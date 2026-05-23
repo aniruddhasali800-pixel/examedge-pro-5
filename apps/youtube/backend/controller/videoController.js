@@ -7,7 +7,7 @@ import User from "../model/userModel.js";
 
 export const createVideo = async (req, res) => {
   try {
-    const { title, description, tags, channel } = req.body;
+    const { title, description, tags, channel, visibility } = req.body;
 
     // Validate required fields
     if (!title || !req.files?.video || !req.files?.thumbnail || !channel) {
@@ -17,16 +17,27 @@ export const createVideo = async (req, res) => {
     }
 
     // Get channel by ID
-    const channelData = await Channel.findById(channel);
+    let channelData = await Channel.findById(channel);
     if (!channelData) {
-      return res.status(404).json({ message: "Channel not found" });
+      // Fallback: Create a default channel if not found (useful for new Atlas clusters)
+      channelData = await Channel.findOne({ name: "Default Channel" });
+      if (!channelData) {
+        channelData = await Channel.create({
+          name: "Default Channel",
+          owner: req.userId || "65e7d5f5e5f5e5f5e5f5e5f5",
+          avatar: "https://res.cloudinary.com/dcb4j6q/image/upload/v1/thumbnails/default-avatar",
+          description: "This is a default channel created automatically."
+        });
+      }
     }
 
-    // Upload video to Cloudinary
-    const uploadedVideo = await uploadOnCloudinary(req.files.video[0].path);
+    // Use local URLs as primary, and Cloudinary as backup if it works
+    const localVideoUrl = `http://localhost:8001/data/video/${req.files.video[0].originalname}`;
+    const localThumbnailUrl = `http://localhost:8001/data/thumbnail/${req.files.thumbnail[0].originalname}`;
 
-    // Upload thumbnail to Cloudinary
-    const uploadedThumbnail = await uploadOnCloudinary(req.files.thumbnail[0].path);
+    // Try uploading to Cloudinary but don't crash if it fails
+    const uploadedVideo = (await uploadOnCloudinary(req.files.video[0].path)) || localVideoUrl;
+    const uploadedThumbnail = (await uploadOnCloudinary(req.files.thumbnail[0].path)) || localThumbnailUrl;
 
     // Parse tags
     let parsedTags = [];
@@ -45,7 +56,8 @@ export const createVideo = async (req, res) => {
       description: description || "",
       videoUrl: uploadedVideo,
       thumbnail: uploadedThumbnail,
-      tags: parsedTags
+      tags: parsedTags,
+      visibility: visibility || "public"
     });
 
     // ✅ Add video to channel's videos array
@@ -56,16 +68,27 @@ export const createVideo = async (req, res) => {
 );
 
     // Return updated channel along with new video
-   return res.status(201).json({
+    console.log("--- New Video Uploaded ---");
+    console.log("Title:", title);
+    console.log("Visibility:", visibility || "public");
+    console.log("Video URL (Cloudinary):", uploadedVideo);
+    console.log("Video URL (Local):", `http://localhost:8001/data/video/${req.files.video[0].originalname}`);
+    console.log("Thumbnail URL (Cloudinary):", uploadedThumbnail);
+    console.log("Thumbnail URL (Local):", `http://localhost:8001/data/thumbnail/${req.files.thumbnail[0].originalname}`);
+    console.log("Channel ID:", channelData._id);
+    console.log("--------------------------");
+
+    return res.status(201).json({
       message: "Video uploaded successfully",
       video: newVideo
     });
 
   } catch (error) {
-    console.error("Error creating video:", error);
-   return res.status(500).json({
+    console.error("CRITICAL Error creating video:", error);
+    return res.status(500).json({
       message: "Error creating video",
-      error: error.message
+      error: error.message,
+      stack: error.stack // Include stack for debugging
     });
   }
 };
@@ -107,7 +130,8 @@ export const getAllVideos = async (req, res) => {
       .populate("channel comments.author comments.replies.author") // optional: populate channel info
       .sort({ createdAt: -1 }); // newest first
 
-   return res.status(200).json(videos);
+    // Return videos that are public OR have no visibility field (legacy)
+    return res.status(200).json(videos.filter(v => !v.visibility || v.visibility === "public"));
   } catch (error) {
     console.error("Error fetching videos:", error);
 return res.status(500).json({message : "Failed to fetch videos"});
@@ -126,6 +150,18 @@ export const fetchVideo = async (req, res) => {
 
     if (!video) {
       return res.status(404).json({ message: "Video not found" });
+    }
+
+    // Check visibility
+    if (video.visibility === "private") {
+      const { channelName } = req.query; // Assume user provides channelName to access private video
+      const channelData = await Channel.findById(video.channel);
+      
+      // Allow access if owner OR if correct channel name is provided
+      const isOwner = req.userId && channelData.owner.toString() === req.userId.toString();
+      if (!isOwner && channelData.name !== channelName) {
+        return res.status(403).json({ message: "This video is private. Enter the correct channel name to access." });
+      }
     }
 
     return res.status(200).json(video);

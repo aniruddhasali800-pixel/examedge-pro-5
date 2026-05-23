@@ -7,29 +7,55 @@ import Short from "../model/shortModel.js";
 
 export const createShort = async (req, res) => {
   try {
-    const { title, description, tags, channelId } = req.body;
+    const { title, description, tags, channelId, visibility } = req.body;
     const file = req.file;
 
     if (!file) {
       return res.status(400).json({ message: "Shorts video is required" });
     }
 
-    // Upload to Cloudinary
-    const videoUpload = await uploadOnCloudinary(file.path);
+    // Get channel by ID
+    let channelData = await Channel.findById(channelId);
+    if (!channelData) {
+      channelData = await Channel.findOne({ name: "Default Channel" });
+      if (!channelData) {
+        channelData = await Channel.create({
+          name: "Default Channel",
+          owner: req.userId || "65e7d5f5e5f5e5f5e5f5e5f5",
+          avatar: "https://res.cloudinary.com/dcb4j6q/image/upload/v1/thumbnails/default-avatar",
+          description: "This is a default channel created automatically."
+        });
+      }
+    }
+
+    // Use local URL as primary, and Cloudinary as backup
+    const localShortUrl = `http://localhost:8001/data/video/${file.originalname}`;
+
+    // Try uploading to Cloudinary but don't crash if it fails
+    const videoUpload = (await uploadOnCloudinary(file.path)) || localShortUrl;
 
     // Create short in DB
     const newShort = await Short.create({
       title,
       description,
       tags: tags ? JSON.parse(tags) : [],
-      channel: channelId,
+      channel: channelData._id,
       shortUrl: videoUpload,
+      visibility: visibility || "public"
     });
 
     // Update channel shorts list
     await Channel.findByIdAndUpdate(channelId, {
       $push: { shorts: newShort._id },
     });
+
+    console.log("--- New Short Uploaded ---");
+    console.log("Title:", title);
+    console.log("Visibility:", visibility || "public");
+    console.log("Short URL (Cloudinary):", videoUpload);
+    console.log("Short URL (Local):", `http://localhost:8001/data/video/${req.file.originalname}`);
+    console.log("Channel ID:", channelData._id);
+    console.log("--------------------------");
 
     res.status(201).json({
       message: "Short created successfully",
@@ -44,11 +70,8 @@ export const createShort = async (req, res) => {
 
 export const getAllShorts = async (req, res) => {
   try {
-    const shorts = await Short.find()
-      .populate("channel comments.author comments.replies.author") // optional: populate channel info
-      .sort({ createdAt: -1 }); // newest first
-
-    res.status(200).json(shorts);
+    const shorts = await Short.find().populate("channel");
+    return res.status(200).json(shorts.filter(s => !s.visibility || s.visibility === "public"));
   } catch (error) {
     console.error("Error fetching shorts:", error);
 res.status(500).json({message : "Failed to fetch short"});
@@ -66,6 +89,17 @@ export const fetchShort = async (req, res) => {
 
     if (!short) {
       return res.status(404).json({ message: "Short not found" });
+    }
+
+    // Check visibility
+    if (short.visibility === "private") {
+      const { channelName } = req.query;
+      const channelData = await Channel.findById(short.channel);
+      
+      const isOwner = req.userId && channelData.owner.toString() === req.userId.toString();
+      if (!isOwner && channelData.name !== channelName) {
+        return res.status(403).json({ message: "This short is private. Enter the correct channel name to access." });
+      }
     }
 
     return res.status(200).json({ short });

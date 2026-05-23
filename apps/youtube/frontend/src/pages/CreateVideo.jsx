@@ -21,6 +21,7 @@ const CreateVideo = () => {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [tags, setTags] = useState("");
+  const [visibility, setVisibility] = useState("public");
   const [loading, setLoading] = useState(false);
   const dispatch = useDispatch()
 
@@ -40,6 +41,7 @@ const CreateVideo = () => {
     formData.append("description", description);
     formData.append("tags", JSON.stringify(tags.split(",").map(tag => tag.trim())));
     formData.append("channel",channelData?._id); // channel id from logged-in user
+    formData.append("visibility", visibility);
 
     setLoading(true);
     try {
@@ -134,6 +136,30 @@ const CreateVideo = () => {
               onChange={handleThumbnailChange}
             />
           </label>
+
+          {/* Visibility */}
+          <div className="flex gap-4">
+            <button
+              onClick={() => setVisibility("public")}
+              className={`flex-1 p-3 rounded-lg border flex items-center justify-center gap-2 transition-all ${
+                visibility === "public"
+                  ? "bg-blue-600 text-white border-blue-600"
+                  : "bg-[#121212] border-gray-700 text-gray-400 hover:border-gray-500"
+              }`}
+            >
+              Public
+            </button>
+            <button
+              onClick={() => setVisibility("private")}
+              className={`flex-1 p-3 rounded-lg border flex items-center justify-center gap-2 transition-all ${
+                visibility === "private"
+                  ? "bg-purple-600 text-white border-purple-600"
+                  : "bg-[#121212] border-gray-700 text-gray-400 hover:border-gray-500"
+              }`}
+            >
+              Private
+            </button>
+          </div>
 
           {/* Publish Button */}
           <button

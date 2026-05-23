@@ -26,6 +26,7 @@ const shortSchema = new mongoose.Schema({
   dislikes: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
   saveBy: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
 
+  visibility: { type: String, enum: ["public", "private"], default: "public" },
   comments: [commentSchema]
 }, { timestamps: true });
 

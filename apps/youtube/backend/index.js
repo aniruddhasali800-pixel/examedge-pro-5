@@ -1,4 +1,4 @@
-import express from 'express'
+import express from 'express' // Final Trigger
 import dotenv from 'dotenv'
 import connectDb from './config/connectDb.js'
 import cookieParser from 'cookie-parser'
@@ -15,7 +15,7 @@ const app = express()
 app.use(cookieParser())
 app.use(express.json())
 app.use(cors({
-    origin: ["http://localhost:5173", "http://localhost:5174"],
+    origin: ["http://localhost:5111", "http://localhost:5112"],
     credentials: true
 }))
 
@@ -24,12 +24,14 @@ app.use(cors({
 app.use("/api/auth", authRouter)
 app.use("/api/user", userRouter)
 app.use("/api/content", contentRouter)
+app.use("/data", express.static("data"))
 
 app.get("/", (req, res) => {
     res.send("Hello from Server")
 })
 
 app.listen(port, () => {
-    console.log("Server Started")
+    console.log(`Server Started on port ${port}`)
+    console.log(`API URL (API Key): http://localhost:${port}/api/content/allvideos`)
     connectDb()
 })

@@ -40,14 +40,12 @@ import ManageShort from './pages/ManageShort'
 import ManagePlaylist from './pages/ManagePlaylist'
 import UseGetRecommendation from './customHooks/UseGetRecommendation'
 import RevenuePage from './component/RevenuePage'
+import UploadPage from './pages/UploadPage'
 
 export const serverUrl = "http://localhost:8001"
 
 const ProtectedRoute = ({ userData, children }) => {
-  if (!userData) {
-    showCustomAlert("Please sign up first to use this feature!");
-    return <Navigate to="/" replace />;
-  }
+  // Bypassed authentication as per user request
   return children;
 };
 
@@ -91,6 +89,7 @@ function App() {
           <Route path='/savevideos' element={<ProtectedRoute userData={userData}><SavedContentPage /></ProtectedRoute>} />
           <Route path='/likedvideos' element={<ProtectedRoute userData={userData}><LikedContentPage /></ProtectedRoute>} />
           <Route path='/history' element={<ProtectedRoute userData={userData}><HistoryPage /></ProtectedRoute>} />
+          <Route path='/upload' element={<ProtectedRoute userData={userData}><UploadPage /></ProtectedRoute>} />
 
 
 

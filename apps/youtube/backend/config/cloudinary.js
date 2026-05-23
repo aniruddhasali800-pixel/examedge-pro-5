@@ -15,12 +15,11 @@ try {
         return null
     }
     const uploadResult = await cloudinary.uploader.upload(filePath,{resource_type:'auto'})
-    fs.unlinkSync(filePath)
     return uploadResult.secure_url
 
 } catch (error) {
-    fs.unlinkSync(filePath)
-    console.log(error)
+    console.log("Cloudinary upload failed, keeping local file:", error.message)
+    return null
 }
 }
 

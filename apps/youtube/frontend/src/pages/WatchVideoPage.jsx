@@ -63,16 +63,31 @@ const WatchVideoPage = () => {
   );
 
 
-  useEffect(() => {
-    if (!videoId || !allVideoData) return;
+  const [accessDenied, setAccessDenied] = useState(false);
+  const [channelNameInput, setChannelNameInput] = useState("");
 
-    // Redux me se current video nikal lo
-    const currentVideo = allVideoData.find((v) => v._id === videoId);
-    if (currentVideo) {
-      setVideo(currentVideo);
-      setChannel(currentVideo.channel || [])
-      setComments(currentVideo.comments || []);
+  const fetchVideoDetails = async (name = "") => {
+    setLoading(true);
+    setAccessDenied(false);
+    try {
+      const res = await axios.get(`${serverUrl}/api/content/video/${videoId}${name ? `?channelName=${name}` : ""}`, { withCredentials: true });
+      setVideo(res.data);
+      setChannel(res.data.channel || []);
+      setComments(res.data.comments || []);
+    } catch (err) {
+      if (err.response?.status === 403) {
+        setAccessDenied(true);
+      } else {
+        console.error(err);
+      }
+    } finally {
+      setLoading(false);
     }
+  };
+
+  useEffect(() => {
+    if (!videoId) return;
+    fetchVideoDetails();
 
     // ✅ view count update karo
     axios.put(`${serverUrl}/api/content/video/${videoId}/add-view`, {}, { withCredentials: true })
@@ -81,7 +96,7 @@ const WatchVideoPage = () => {
       })
       .catch(err => console.error(err));
 
-  }, [videoId, allVideoData]);
+  }, [videoId]);
 
 
   // Video Controls
@@ -249,7 +264,29 @@ const WatchVideoPage = () => {
             controls={false}
             autoPlay
           />
-          {showControls && (
+          {accessDenied && (
+            <div className="absolute inset-0 bg-black/95 flex flex-col items-center justify-center p-6 z-50">
+              <FaLock className="text-5xl text-purple-500 mb-4" />
+              <h2 className="text-xl font-bold mb-2">This video is private</h2>
+              <p className="text-gray-400 text-center mb-6 max-w-xs">To access this video, please enter the correct YouTube channel name.</p>
+              <div className="flex w-full max-w-xs gap-2">
+                <input
+                  type="text"
+                  placeholder="Enter Channel Name"
+                  value={channelNameInput}
+                  onChange={(e) => setChannelNameInput(e.target.value)}
+                  className="flex-1 bg-gray-800 border border-gray-700 rounded-lg px-4 py-2 focus:outline-none focus:ring-1 focus:ring-purple-500"
+                />
+                <button
+                  onClick={() => fetchVideoDetails(channelNameInput)}
+                  className="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-lg font-bold"
+                >
+                  Unlock
+                </button>
+              </div>
+            </div>
+          )}
+          {showControls && !accessDenied && (
   <div className="absolute inset-0 hidden lg:flex items-center justify-center gap-6 sm:gap-10 transition-opacity duration-300 z-20">
     <button onClick={skipBackward} className="bg-black/70 p-3 sm:p-4 rounded-full hover:bg-orange-600 transition"><FaBackward size={24} /></button>
     <button onClick={togglePlay} className="bg-black/70 p-4 sm:p-6 rounded-full hover:bg-orange-600 transition">

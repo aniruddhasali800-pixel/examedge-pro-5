@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import fs from "fs";
 
 const connectDb = async () => {
     try {
@@ -6,10 +7,12 @@ const connectDb = async () => {
             console.warn("MONGODB_URL not found in .env, skipping DB connection");
             return;
         }
-        await mongoose.connect(process.env.MONGODB_URL)
-        console.log("DB Connected")
+        await mongoose.connect(process.env.MONGODB_URL);
+        console.log("MongoDB Connected");
+        fs.appendFileSync("mongo_status.txt", `${new Date().toISOString()}: MongoDB Connected\n`);
     } catch (error) {
-        console.error("DB connection error:", error.message);
+        console.error("MongoDB Connection Error:", error.message);
+        fs.appendFileSync("mongo_status.txt", `${new Date().toISOString()}: MongoDB Error: ${error.message}\n`);
         console.log("Server will continue running in limited mode (no DB functionality)");
     }
 }

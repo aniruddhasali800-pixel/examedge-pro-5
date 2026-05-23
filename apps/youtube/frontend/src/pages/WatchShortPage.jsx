@@ -12,6 +12,7 @@ import {
 } from "react-icons/fa";
 import { useSelector } from "react-redux";
 import { useNavigate, useParams } from "react-router-dom";
+import { FaLock } from "react-icons/fa";
 import { serverUrl } from "../App";
 import { ClipLoader } from "react-spinners";
 import Description from "../component/Description";
@@ -36,6 +37,8 @@ const WatchShortPage = () => {
   const [replyText, setReplyText] = useState({}); // reply state for each comment
   const [viewedShorts, setViewedShorts] = useState([]);
    const [loading,setLoading] = useState(false)
+   const [accessDeniedList, setAccessDeniedList] = useState({}); // track private shorts
+   const [channelNameInputs, setChannelNameInputs] = useState({});
 
 
   const videoRefs = useRef([]);
@@ -135,6 +138,17 @@ const WatchShortPage = () => {
       console.log("✅ View added for:", shortId);
     } catch (err) {
       console.error("View error:", err);
+    }
+  };
+
+  const handleUnlockShort = async (shortId, name) => {
+    try {
+      const res = await axios.get(`${serverUrl}/api/content/short/${shortId}?channelName=${name}`, { withCredentials: true });
+      // If success, update the short in the list and remove from accessDenied
+      setShortsList(prev => prev.map(s => s._id === shortId ? res.data.short : s));
+      setAccessDeniedList(prev => ({ ...prev, [shortId]: false }));
+    } catch (err) {
+      console.error("Unlock failed", err);
     }
   };
 
@@ -293,6 +307,30 @@ useEffect(() => {
               loop
               playsInline
             />
+
+            {accessDeniedList[short._id] && (
+              <div className="absolute inset-0 bg-black/95 flex flex-col items-center justify-center p-6 z-50">
+                <FaLock className="text-4xl text-purple-500 mb-4" />
+                <h2 className="text-lg font-bold mb-1">Private Short</h2>
+                <p className="text-gray-400 text-xs text-center mb-4">Enter channel name to unlock</p>
+                <input
+                  type="text"
+                  placeholder="Channel Name"
+                  value={channelNameInputs[short._id] || ""}
+                  onChange={(e) => setChannelNameInputs(prev => ({ ...prev, [short._id]: e.target.value }))}
+                  className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-sm mb-2 outline-none focus:ring-1 focus:ring-purple-500"
+                />
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleUnlockShort(short._id, channelNameInputs[short._id]);
+                  }}
+                  className="w-full bg-purple-600 hover:bg-purple-700 text-white py-2 rounded-lg text-sm font-bold"
+                >
+                  Unlock
+                </button>
+              </div>
+            )}
 
             {pausedIndex === index && (
               <div className="absolute top-3 right-3 bg-black/60 rounded-full p-2">

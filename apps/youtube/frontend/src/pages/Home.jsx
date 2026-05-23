@@ -11,6 +11,7 @@ import {
   FaSearch,
   FaMicrophone,
   FaTimes,
+  FaCloudUploadAlt,
 } from "react-icons/fa";
 import { IoIosAddCircle } from "react-icons/io";
 import { GoVideo } from "react-icons/go";
@@ -315,15 +316,13 @@ function Home() {
 
           {/* Right */}
           <div className="flex items-center gap-3">
-            {userData?.channel && (
-              <button
-                className="hidden md:flex items-center gap-1 bg-[#272727] px-3 py-1 rounded-full"
-                onClick={() => navigate("/createpage")}
-              >
-                <span className="text-lg">+</span>
-                <span>Create</span>
-              </button>
-            )}
+            <button
+              className="hidden md:flex items-center gap-1 bg-[#272727] px-3 py-1 rounded-full"
+              onClick={() => navigate("/createpage")}
+            >
+              <span className="text-lg">+</span>
+              <span>Create</span>
+            </button>
 
             {!userData?.photoUrl ? (
               <FaUserCircle
@@ -351,6 +350,7 @@ function Home() {
         <nav className="space-y-1 mt-3">
           <SidebarItem icon={<FaHome />} text="Home" open={sidebarOpen} selected={selectedItem === "Home"} onClick={() => { setSelectedItem("Home"); navigate("/"); }} />
           <SidebarItem icon={<SiYoutubeshorts />} text="Shorts" open={sidebarOpen} selected={selectedItem === "Shorts"} onClick={() => { setSelectedItem("Shorts"); navigate("/shorts"); }} />
+          <SidebarItem icon={<FaCloudUploadAlt />} text="Upload" open={sidebarOpen} selected={selectedItem === "Upload"} onClick={() => { setSelectedItem("Upload"); navigate("/upload"); }} />
           <SidebarItem icon={<MdOutlineSubscriptions />} text="Subscriptions" open={sidebarOpen} selected={selectedItem === "Subscriptions"} onClick={() => { setSelectedItem("Subscriptions"); navigate("/subscribepage"); }} />
         </nav>
 

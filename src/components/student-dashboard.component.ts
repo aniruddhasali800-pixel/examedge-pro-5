@@ -252,9 +252,9 @@ import { PaymentModalComponent } from './payment-modal.component';
                    class="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden group transition-all duration-300 hover:shadow-lg hover:-translate-y-1"
                    [class.cursor-pointer]="!lecture.isPremium || isPro()">
                 
-                <div class="relative w-full aspect-video">
-                  <img [src]="lecture.thumbnailUrl" alt="Thumbnail" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                  <div class="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent"></div>
+                <div class="relative">
+                  <img [src]="lecture.thumbnailUrl" alt="Thumbnail" class="w-full h-40 object-cover group-hover:scale-105 transition-transform duration-300">
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
                   <span class="absolute bottom-2 left-2 bg-black/50 text-white text-xs font-bold px-2 py-1 rounded">{{ lecture.duration }}</span>
                   @if (lecture.isPremium) {
                     <span class="absolute top-2 right-2 bg-amber-400 text-black text-xs font-bold px-2 py-1 rounded-full flex items-center gap-1 shadow-md">
@@ -287,32 +287,21 @@ import { PaymentModalComponent } from './payment-modal.component';
       }
 
       <!-- NEW Permanent Footer Bar -->
-      <div class="fixed bottom-0 left-0 right-0 z-40 bg-white/90 backdrop-blur-sm border-t border-slate-200 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between">
+      <div class="fixed bottom-0 left-0 right-0 z-40 bg-white/90 backdrop-blur-sm border-t border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
             <button (click)="toggleNotes()" class="flex items-center gap-2 text-slate-600 font-medium text-sm hover:text-blue-600 transition-colors">
-                <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center sm:hidden"><i class="fa-solid fa-pencil"></i></div>
-                <i class="fa-solid fa-pencil hidden sm:inline"></i>
+                <i class="fa-solid fa-pencil"></i>
                 <span class="hidden sm:inline">Quick Notes</span>
             </button>
             @if (viewMode() === 'study') {
-              <div class="flex items-center justify-end gap-2 sm:gap-3 flex-1 overflow-x-auto scrollbar-hide pl-4">
-                <button (click)="viewMode.set('videos')" class="flex-shrink-0 bg-blue-600 text-white font-bold w-10 h-10 sm:w-auto sm:px-4 sm:py-2.5 rounded-full hover:bg-blue-700 transition-colors shadow-sm shadow-blue-500/20 flex items-center justify-center gap-2 transform focus:scale-95">
-                    <i class="fa-solid fa-clapperboard"></i>
-                    <span class="hidden sm:inline text-sm">Video Lectures</span>
-                </button>
-                <button (click)="openYouTube()" class="flex-shrink-0 bg-red-600 text-white font-bold w-10 h-10 sm:w-auto sm:px-4 sm:py-2.5 rounded-full hover:bg-red-700 transition-colors shadow-sm shadow-red-500/20 flex items-center justify-center gap-2 transform focus:scale-95">
-                    <i class="fa-brands fa-youtube"></i>
-                    <span class="hidden sm:inline text-sm">YouTube</span>
-                </button>
-                <button (click)="openAIAppMaker()" class="flex-shrink-0 bg-purple-600 text-white font-bold w-10 h-10 sm:w-auto sm:px-4 sm:py-2.5 rounded-full hover:bg-purple-700 transition-colors shadow-sm shadow-purple-500/20 flex items-center justify-center gap-2 transform focus:scale-95">
-                    <i class="fa-solid fa-wand-magic-sparkles"></i>
-                    <span class="hidden sm:inline text-sm">AI Maker</span>
-                </button>
-              </div>
+              <button (click)="viewMode.set('videos')" class="bg-blue-600 text-white font-bold px-4 py-2.5 rounded-full hover:bg-blue-700 transition-colors shadow-lg shadow-blue-500/20 flex items-center gap-2 transform hover:scale-105">
+                  <i class="fa-solid fa-clapperboard"></i>
+                  <span>Video Lectures</span>
+              </button>
             } @else {
-               <button (click)="viewMode.set('study')" class="bg-slate-800 text-white font-bold w-10 h-10 sm:w-auto sm:px-4 sm:py-2.5 rounded-full hover:bg-slate-700 transition-colors shadow-sm flex items-center justify-center gap-2 transform focus:scale-95">
+               <button (click)="viewMode.set('study')" class="bg-slate-800 text-white font-bold px-4 py-2.5 rounded-full hover:bg-slate-700 transition-colors shadow-lg flex items-center gap-2 transform hover:scale-105">
                   <i class="fa-solid fa-book-open"></i>
-                  <span class="hidden sm:inline text-sm">Study Dashboard</span>
+                  <span>Study Dashboard</span>
               </button>
             }
         </div>
@@ -345,11 +334,11 @@ import { PaymentModalComponent } from './payment-modal.component';
        <!-- Video Player Modal -->
       @if (selectedVideo(); as video) {
         <div class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-sm animate-fade-in" (click)="selectedVideo.set(null)">
-          <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-slide-up" (click)="$event.stopPropagation()">
-             <div class="bg-slate-900 aspect-video flex-shrink-0 flex items-center justify-center text-white relative">
+          <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full overflow-hidden animate-slide-up flex flex-col" (click)="$event.stopPropagation()">
+             <div class="bg-slate-900 aspect-video flex items-center justify-center text-white relative">
                 <video controls [src]="video.videoUrl" class="w-full h-full bg-black" [poster]="video.thumbnailUrl"></video>
              </div>
-             <div class="p-6 overflow-y-auto flex-grow">
+             <div class="p-6">
                 <h2 class="text-2xl font-bold text-slate-900">{{ video.title }}</h2>
                 <p class="text-sm text-slate-500">by {{ video.instructor }} | Topic: {{ video.topic }} | City: {{ video.city }}</p>
                 <p class="text-sm text-slate-700 mt-3">{{ video.description }}</p>
@@ -442,13 +431,13 @@ import { PaymentModalComponent } from './payment-modal.component';
 export class StudentDashboardComponent {
   authService = inject(AuthService);
   dataService = inject(DataService);
-
+  
   // Main Dashboard State
   filter = signal<'all' | 'note' | 'paper' | 'topic'>('all');
   mobileTab = signal<'study' | 'scores' | 'ask' | 'desktop'>('study');
   questionText = '';
   isNoteOpen = signal(false);
-
+  
   // View Mode
   viewMode = signal<'study' | 'videos'>('study');
 
@@ -490,14 +479,14 @@ export class StudentDashboardComponent {
 
   constructor() {
     if (typeof window !== 'undefined') {
-      window.addEventListener('resize', () => {
-        if (window.innerWidth >= 1024) {
-          this.mobileTab.set('desktop');
-        } else if (this.mobileTab() === 'desktop') {
-          this.mobileTab.set('study');
-        }
-      });
-      if (window.innerWidth >= 1024) this.mobileTab.set('desktop');
+       window.addEventListener('resize', () => {
+         if (window.innerWidth >= 1024) {
+           this.mobileTab.set('desktop');
+         } else if (this.mobileTab() === 'desktop') {
+           this.mobileTab.set('study');
+         }
+       });
+       if (window.innerWidth >= 1024) this.mobileTab.set('desktop');
     }
   }
 
@@ -510,7 +499,7 @@ export class StudentDashboardComponent {
     if (!focus) return null; // null means show everything
     return this.studyFocusMap[focus.subTopicId] || [];
   });
-
+  
   // --- Computeds for Main Dashboard ---
   baseFilteredContent = computed(() => {
     const allContent = this.dataService.content();
@@ -552,8 +541,8 @@ export class StudentDashboardComponent {
 
     return lectures.filter(lecture => {
       const cityMatch = city === 'All' || lecture.city === city;
-
-      const queryMatch = !query ||
+      
+      const queryMatch = !query || 
         lecture.title.toLowerCase().includes(query) ||
         lecture.topic.toLowerCase().includes(query) ||
         lecture.instructor.toLowerCase().includes(query);
@@ -590,7 +579,7 @@ export class StudentDashboardComponent {
 
   submitQuery() {
     if (!this.questionText.trim()) return;
-
+    
     this.dataService.addQuery({
       id: Math.random().toString(36).substr(2, 9),
       studentName: this.authService.currentUser()?.name || 'Anonymous',
@@ -598,7 +587,7 @@ export class StudentDashboardComponent {
       answer: null,
       timestamp: new Date()
     });
-
+    
     this.questionText = '';
   }
 
@@ -610,7 +599,7 @@ export class StudentDashboardComponent {
   toggleTopic(topicId: string) {
     this.expandedTopicId.update(current => current === topicId ? null : topicId);
   }
-
+  
   selectSubTopic(topicId: string, subTopicId: string, subTopicName: string) {
     this.selectedFocus.set({ topicId, subTopicId, subTopicName });
   }
@@ -673,24 +662,16 @@ export class StudentDashboardComponent {
   }
 
   downloadFile(item: ContentItem) {
-    if (item.fileUrl && item.fileName) {
-      const element = document.createElement('a');
-      element.setAttribute('href', item.fileUrl);
-      element.setAttribute('download', item.fileName);
-      element.style.display = 'none';
-      document.body.appendChild(element);
-      element.click();
-      document.body.removeChild(element);
-    } else {
-      alert(`This content (${item.title}) does not have a directly downloadable file.`);
-    }
-  }
-
-  openYouTube() {
-    window.open('http://localhost:5174', '_blank');
-  }
-
-  openAIAppMaker() {
-    window.open('http://localhost:5173', '_blank');
+     if (item.fileUrl && item.fileName) {
+        const element = document.createElement('a');
+        element.setAttribute('href', item.fileUrl);
+        element.setAttribute('download', item.fileName);
+        element.style.display = 'none';
+        document.body.appendChild(element);
+        element.click();
+        document.body.removeChild(element);
+     } else {
+        alert(`This content (${item.title}) does not have a directly downloadable file.`);
+     }
   }
 }
